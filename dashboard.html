@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Dashboard</h2>
+    <div>
+        <span id="username"></span>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+    </div>
+</header>
+
+<div class="dashboard">
+
+    <!-- Upload Card -->
+    <div class="card upload-card">
+        <h3>Upload Resource</h3>
+
+        <input type="text" id="title" placeholder="Enter file title">
+        <input type="file" id="fileInput">
+
+        <button onclick="uploadFile()">Upload</button>
+    </div>
+
+    <!-- Files Card -->
+    <div class="card file-card">
+        <h3>Available Files</h3>
+        <ul id="fileList"></ul>
+    </div>
+
+</div>
+
+<script>
+// check login
+let user = localStorage.getItem("loggedInUser");
+
+if (!user) {
+    window.location.href = "login.html";
+}
+
+document.getElementById("username").innerText = "👤 " + user;
+
+// logout
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+
+// upload
+function uploadFile() {
+    let fileInput = document.getElementById("fileInput");
+    let title = document.getElementById("title").value;
+    let file = fileInput.files[0];
+
+    if (!file || title === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+        let files = JSON.parse(localStorage.getItem("files")) || [];
+
+        files.push({
+            title: title,
+            data: e.target.result
+        });
+
+        localStorage.setItem("files", JSON.stringify(files));
+        displayFiles();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// display files
+function displayFiles() {
+    let files = JSON.parse(localStorage.getItem("files")) || [];
+    let list = document.getElementById("fileList");
+
+    list.innerHTML = "";
+
+    if (files.length === 0) {
+        list.innerHTML = "<p>No files uploaded yet</p>";
+        return;
+    }
+
+    files.forEach(f => {
+        let li = document.createElement("li");
+        li.innerHTML = `
+            <div class="file-item">
+                <span>📄 ${f.title}</span>
+                <a href="${f.data}" target="_blank">Open</a>
+            </div>
+        `;
+        list.appendChild(li);
+    });
+}
+
+displayFiles();
+</script>
+
+</body>
+</html>

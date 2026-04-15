@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="form-container">
+<form onsubmit="return loginUser()">
+    <h2>Login</h2>
+
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <button type="submit">Login</button>
+
+    <p class="link-text">
+        New user? <a href="register.html">Create Account</a>
+    </p>
+</form>
+</div>
+
+<script>
+function loginUser() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let user = users.find(u => u.email === email);
+
+    if (!user) {
+        alert("User not found! Please register.");
+        window.location.href = "register.html";
+        return false;
+    }
+
+    if (user.password === password) {
+        localStorage.setItem("loggedInUser", user.name);
+        window.location.href = "dashboard.html";
+        return false;
+    } else {
+        alert("Wrong password!");
+        return false;
+    }
+}
+</script>
+
+</body>
+</html>
